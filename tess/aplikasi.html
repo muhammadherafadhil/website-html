@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Qazaq AI · Cerdas & Multibahasa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+    <style>
+        /* ─── RESET & VARIABLES ─── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-body: #0b0d12;
+            --bg-sidebar: rgba(18, 22, 33, 0.88);
+            --bg-main: #11141e;
+            --bg-card: #1a1f2b;
+            --bg-input: #1e2432;
+            --bg-hover: #2a3145;
+            --border-color: #2a3142;
+            --text-primary: #f0f2f8;
+            --text-secondary: #a8b0c9;
+            --text-muted: #6b748f;
+            --shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --accent: #6c5ce7;
+            --accent-glow: rgba(108, 92, 231, 0.3);
+            --accent-gradient: linear-gradient(145deg, #6c5ce7, #a29bfe);
+            --font: 'Inter', system-ui, sans-serif;
+            --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        [data-theme="light"] {
+            --bg-body: #f4f6fc;
+            --bg-sidebar: rgba(255, 255, 255, 0.88);
+            --bg-main: #ffffff;
+            --bg-card: #f0f2f8;
+            --bg-input: #e8ecf4;
+            --bg-hover: #dce1ee;
+            --border-color: #d0d7e6;
+            --text-primary: #0b0d12;
+            --text-secondary: #3d445a;
+            --text-muted: #6b748f;
+            --shadow: 0 12px 48px rgba(0, 0, 0, 0.08);
+            --accent: #5b4bd5;
+            --accent-glow: rgba(91, 75, 213, 0.15);
+        }
+        body {
+            font-family: var(--font);
+            background: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            transition: background var(--transition), color var(--transition);
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 12px;
+        }
+        button {
+            font-family: var(--font);
+            cursor: pointer;
+            border: none;
+            outline: none;
+            background: none;
+            color: inherit;
+        }
+        input,
+        textarea {
+            font-family: var(--font);
+            outline: none;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            width: 280px;
+            min-height: 100vh;
+            background: var(--bg-sidebar);
+            backdrop-filter: blur(18px);
+            border-right: 1px solid var(--border-color);
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease, background var(--transition);
+            z-index: 50;
+        }
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+        .sidebar-brand .logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #fff;
+            font-weight: 800;
+        }
+        .sidebar-brand span {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .sidebar-section-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .persona-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .persona-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            width: 100%;
+        }
+        .persona-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .persona-btn.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .persona-btn .emoji {
+            font-size: 1.2rem;
+        }
+
+        .settings-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: var(--bg-input);
+            border-radius: 40px;
+            position: relative;
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+        .toggle-switch.active {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .toggle-switch.active::after {
+            left: 22px;
+            background: #fff;
+        }
+
+        .lang-selector {
+            display: flex;
+            gap: 8px;
+            background: var(--bg-input);
+            border-radius: 40px;
+            padding: 4px;
+            border: 1px solid var(--border-color);
+        }
+        .lang-btn {
+            flex: 1;
+            padding: 6px 10px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: var(--transition);
+            text-align: center;
+        }
+        .lang-btn.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .clear-chat-btn {
+            padding: 10px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            text-align: center;
+        }
+        .clear-chat-btn:hover {
+            background: #e74c3c30;
+            color: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        /* ─── MAIN ─── */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--bg-main);
+            transition: background var(--transition);
+        }
+        .main-header {
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            background: var(--bg-main);
+            transition: background var(--transition);
+        }
+        .main-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .main-header h2 small {
+            font-weight: 400;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--bg-input);
+            padding: 2px 12px;
+            border-radius: 20px;
+        }
+        .header-stats {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+        .chat-empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            text-align: center;
+            gap: 8px;
+        }
+        .chat-empty-state .big-icon {
+            font-size: 4rem;
+            margin-bottom: 12px;
+        }
+        .chat-empty-state p {
+            max-width: 380px;
+            font-size: 0.95rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 80%;
+            animation: slideUp 0.3s ease;
+        }
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .message.ai {
+            align-self: flex-start;
+        }
+        .msg-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+        }
+        .message.ai .msg-avatar {
+            background: var(--accent-gradient);
+            color: #fff;
+            border: none;
+        }
+        .msg-bubble {
+            background: var(--bg-card);
+            padding: 12px 18px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            line-height: 1.6;
+            font-size: 0.95rem;
+            position: relative;
+            word-break: break-word;
+        }
+        .message.user .msg-bubble {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .msg-bubble .time {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: block;
+            text-align: right;
+            opacity: 0.7;
+        }
+        .message.user .msg-bubble .time {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .msg-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+            justify-content: flex-end;
+        }
+        .msg-actions button {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .msg-actions button:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 4px 0;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes bounce {
+            0%,
+            80%,
+            100% {
+                transform: scale(0.6);
+                opacity: 0.4;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 8px 32px 4px;
+            flex-shrink: 0;
+        }
+        .suggestions .chip {
+            padding: 6px 16px;
+            border-radius: 40px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .suggestions .chip:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .chat-input-area {
+            padding: 12px 32px 24px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-main);
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-shrink: 0;
+            transition: background var(--transition);
+        }
+        .chat-input-area textarea {
+            flex: 1;
+            resize: none;
+            padding: 12px 18px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            font-size: 0.95rem;
+            min-height: 48px;
+            max-height: 140px;
+            transition: var(--transition);
+            line-height: 1.5;
+        }
+        .chat-input-area textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .chat-input-area .send-btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-gradient);
+            color: #fff;
+            font-weight: 600;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 24px var(--accent-glow);
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .chat-input-area .send-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 36px var(--accent-glow);
+        }
+        .chat-input-area .send-btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* ─── MOBILE ─── */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: transparent;
+            padding: 6px;
+            z-index: 60;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+        }
+        .hamburger span {
+            width: 28px;
+            height: 2.5px;
+            background: var(--text-primary);
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+        @media (max-width: 820px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                transform: translateX(-100%);
+                width: 280px;
+                height: 100vh;
+                z-index: 100;
+                border-right: 1px solid var(--border-color);
+                box-shadow: var(--shadow);
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .hamburger {
+                display: flex;
+            }
+            .main-header {
+                padding: 14px 20px;
+                margin-left: 44px;
+            }
+            .chat-area {
+                padding: 16px 16px;
+            }
+            .chat-input-area {
+                padding: 12px 16px 20px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .chat-input-area .send-btn {
+                justify-content: center;
+                height: 44px;
+            }
+            .message {
+                max-width: 92%;
+            }
+            .suggestions {
+                padding: 6px 16px 2px;
+            }
+            .header-stats {
+                display: none;
+            }
+        }
+        @media (max-width: 480px) {
+            .sidebar {
+                width: 260px;
+            }
+            .main-header h2 {
+                font-size: 0.95rem;
+            }
+            .msg-bubble {
+                font-size: 0.88rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HAMBURGER -->
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar">
+        <span></span><span></span><span></span>
+    </button>
+
+    <!-- ─── SIDEBAR ─── -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo">Q</div>
+            <span>Qazaq AI</span>
+        </div>
+        <div>
+            <div class="sidebar-section-title">🧠 Persona AI</div>
+            <div class="persona-list" id="personaList">
+                <button class="persona-btn active" data-persona="assistant"><span class="emoji">🤖</span> Asisten Umum</button>
+                <button class="persona-btn" data-persona="poet"><span class="emoji">🪄</span> Penyair</button>
+                <button class="persona-btn" data-persona="programmer"><span class="emoji">💻</span> Programmer</button>
+                <button class="persona-btn" data-persona="teacher"><span class="emoji">📚</span> Guru Bijak</button>
+                <button class="persona-btn" data-persona="motivator"><span class="emoji">🔥</span> Motivator</button>
+            </div>
+        </div>
+        <div class="settings-group">
+            <div class="toggle-row">
+                <span>🌙 Mode Gelap</span>
+                <div class="toggle-switch active" id="themeToggle"></div>
+            </div>
+            <div>
+                <div class="sidebar-section-title" style="margin-bottom:4px;">🌐 Bahasa</div>
+                <div class="lang-selector" id="langSelector">
+                    <button class="lang-btn active" data-lang="id">🇮🇩 ID</button>
+                    <button class="lang-btn" data-lang="en">🇬🇧 EN</button>
+                    <button class="lang-btn" data-lang="kk">🇰🇿 KK</button>
+                </div>
+            </div>
+            <button class="clear-chat-btn" id="clearChatBtn">🗑️ Hapus Percakapan</button>
+            <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;margin-top:4px;">
+                Pesan: <span id="msgCounter">0</span>
+            </div>
+            <div style="font-size:0.65rem;color:var(--text-muted);text-align:center;border-top:1px solid var(--border-color);padding-top:12px;">
+                ⚡ AI dengan pengetahuan luas
+            </div>
+        </div>
+    </aside>
+
+    <!-- ─── MAIN ─── -->
+    <main class="main">
+        <header class="main-header">
+            <h2 id="mainTitle">💬 Asisten Umum <small id="personaTag">serbaguna</small></h2>
+            <span class="header-stats" id="headerStats">0 pesan</span>
+        </header>
+
+        <div class="suggestions" id="suggestionChips"></div>
+
+        <div class="chat-area" id="chatArea">
+            <div class="chat-empty-state" id="emptyState">
+                <div class="big-icon">🧠</div>
+                <p><strong>Qazaq AI</strong> siap menjawab pertanyaan apa pun.<br />Tulis pertanyaan atau pilih saran di atas.</p>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <textarea id="chatInput" rows="1" placeholder="Tanyakan apa saja…" aria-label="Chat input"></textarea>
+            <button class="send-btn" id="sendBtn">Kirim →</button>
+        </div>
+    </main>
+
+    <script>
+        // ─── AI ENGINE ───
+        // Ini adalah "otak" AI yang mampu menjawab berbagai pertanyaan dengan logika pola + pengetahuan.
+        // Jika Anda ingin menggunakan API OpenAI, ganti fungsi getAIResponse() dengan panggilan API.
+        // API key bisa disimpan di environment variable (backend) untuk keamanan.
+
+        (function() {
+            'use strict';
+
+            // ─── DOM REFS ───
+            const sidebar = document.getElementById('sidebar');
+            const hamburger = document.getElementById('hamburgerBtn');
+            const personaBtns = document.querySelectorAll('.persona-btn');
+            const themeToggle = document.getElementById('themeToggle');
+            const langBtns = document.querySelectorAll('.lang-btn');
+            const clearBtn = document.getElementById('clearChatBtn');
+            const chatArea = document.getElementById('chatArea');
+            const emptyState = document.getElementById('emptyState');
+            const inputEl = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const mainTitle = document.getElementById('mainTitle');
+            const personaTag = document.getElementById('personaTag');
+            const msgCounterSpan = document.getElementById('msgCounter');
+            const headerStats = document.getElementById('headerStats');
+            const suggestionChips = document.getElementById('suggestionChips');
+
+            // ─── STATE ───
+            let currentPersona = 'assistant';
+            let currentLang = 'id';
+            let messageCount = 0;
+            let isProcessing = false;
+
+            // ─── UI TRANSLATIONS ───
+            const UI = {
+                id: {
+                    title: '💬 Asisten Umum',
+                    tag: 'serbaguna',
+                    empty: '🧠',
+                    emptyText: '<strong>Qazaq AI</strong> siap menjawab pertanyaan apa pun.<br />Tulis pertanyaan atau pilih saran di atas.',
+                    placeholder: 'Tanyakan apa saja…',
+                    send: 'Kirim →',
+                    clear: '🗑️ Hapus Percakapan',
+                    stats: 'pesan',
+                    personaNames: {
+                        assistant: 'Asisten Umum',
+                        poet: 'Penyair',
+                        programmer: 'Programmer',
+                        teacher: 'Guru Bijak',
+                        motivator: 'Motivator'
+                    },
+                    personaTags: {
+                        assistant: 'serbaguna',
+                        poet: 'kreatif',
+                        programmer: 'kode',
+                        teacher: 'bijak',
+                        motivator: 'semangat'
+                    },
+                    chips: ['Apa itu AI?', 'Tulis puisi cinta', 'Kode Python untuk sorting', 'Jelaskan gravitasi', 'Berikan motivasi']
+                },
+                en: {
+                    title: '💬 General Assistant',
+                    tag: 'versatile',
+                    empty: '🧠',
+                    emptyText: '<strong>Qazaq AI</strong> is ready to answer any question.<br />Type your question or pick a suggestion above.',
+                    placeholder: 'Ask anything…',
+                    send: 'Send →',
+                    clear: '🗑️ Clear Chat',
+                    stats: 'messages',
+                    personaNames: {
+                        assistant: 'General Assistant',
+                        poet: 'Poet',
+                        programmer: 'Programmer',
+                        teacher: 'Wise Teacher',
+                        motivator: 'Motivator'
+                    },
+                    personaTags: {
+                        assistant: 'versatile',
+                        poet: 'creative',
+                        programmer: 'code',
+                        teacher: 'wise',
+                        motivator: 'energy'
+                    },
+                    chips: ['What is AI?', 'Write a love poem', 'Python code for sorting', 'Explain gravity', 'Give motivation']
+                },
+                kk: {
+                    title: '💬 Жалпы көмекші',
+                    tag: 'әмбебап',
+                    empty: '🧠',
+                    emptyText: '<strong>Qazaq AI</strong> кез келген сұраққа жауап беруге дайын.<br />Сұрақ жазыңыз немесе ұсынысты таңдаңыз.',
+                    placeholder: 'Кез келген сұрақ…',
+                    send: 'Жіберу →',
+                    clear: '🗑️ Әңгімені тазалау',
+                    stats: 'хабарлама',
+                    personaNames: {
+                        assistant: 'Жалпы көмекші',
+                        poet: 'Ақын',
+                        programmer: 'Бағдарламашы',
+                        teacher: 'Дана ұстаз',
+                        motivator: 'Мотиватор'
+                    },
+                    personaTags: {
+                        assistant: 'әмбебап',
+                        poet: 'шығармашыл',
+                        programmer: 'код',
+                        teacher: 'дана',
+                        motivator: 'қуат'
+                    },
+                    chips: ['AI деген не?', 'Махаббат туралы өлең жаз', 'Python сұрыптау коды', 'Гравитацияны түсіндір', 'Мотивация бер']
+                }
+            };
+
+            // ─── KNOWLEDGE BASE (dalam berbagai bahasa) ───
+            // AI akan mencari kata kunci di pertanyaan dan memberikan jawaban relevan.
+            // Jika tidak cocok, akan memberi jawaban umum yang cerdas.
+            const knowledge = {
+                id: {
+                    'ai': 'AI (Artificial Intelligence) adalah cabang ilmu komputer yang bertujuan menciptakan mesin yang dapat berpikir dan belajar seperti manusia. Contoh: ChatGPT, Qazaq AI, dan asisten virtual.',
+                    'apa itu ai': 'AI adalah singkatan dari Artificial Intelligence, yaitu kecerdasan buatan yang memungkinkan mesin meniru kemampuan kognitif manusia seperti belajar, bernalar, dan memecahkan masalah.',
+                    'programming': 'Pemrograman adalah proses menulis, menguji, dan memelihara kode sumber untuk membuat perangkat lunak. Bahasa populer: Python, JavaScript, Java, C++.',
+                    'python': 'Python adalah bahasa pemrograman tingkat tinggi yang mudah dipelajari dan serbaguna. Digunakan untuk web, data science, AI, dan otomatisasi.',
+                    'javascript': 'JavaScript adalah bahasa pemrograman yang digunakan untuk membuat halaman web interaktif. Berjalan di browser dan juga di server (Node.js).',
+                    'sorting': 'Algoritma sorting mengurutkan data. Contoh: Bubble Sort, Quick Sort, Merge Sort. Python memiliki fungsi sorted() dan list.sort().',
+                    'gravitasi': 'Gravitasi adalah gaya tarik-menarik antara dua benda bermassa. Hukum gravitasi Newton: F = G * (m1*m2)/r². Einstein menjelaskannya sebagai kelengkungan ruang-waktu.',
+                    'fisika': 'Fisika adalah ilmu yang mempelajari alam semesta, dari partikel subatom hingga galaksi. Cabangnya: mekanika, termodinamika, elektromagnetisme, relativitas, dan kuantum.',
+                    'sejarah': 'Sejarah adalah studi tentang peristiwa masa lalu. Manusia telah mencatat sejarah sejak ribuan tahun lalu melalui tulisan, artefak, dan tradisi lisan.',
+                    'motivasi': 'Motivasi adalah dorongan dari dalam diri untuk mencapai tujuan. Kunci motivasi: tetapkan tujuan jelas, pecah menjadi langkah kecil, dan rayakan setiap kemajuan.',
+                    'puisi cinta': 'Cinta adalah bahasa hati yang tak pernah mati. Dalam setiap degup, ada irama yang mengalun, membawa kita terbang melampaui waktu.',
+                    'default': 'Saya akan mencoba menjawab sebaik mungkin. Pertanyaan Anda menarik! Namun, untuk jawaban yang lebih tepat, saya sarankan Anda mencari di sumber tepercaya atau bertanya lebih spesifik.'
+                },
+                en: {
+                    'ai': 'AI (Artificial Intelligence) is a branch of computer science aimed at creating machines that can think and learn like humans. Examples: ChatGPT, Qazaq AI, and virtual assistants.',
+                    'what is ai': 'AI stands for Artificial Intelligence, enabling machines to mimic human cognitive abilities such as learning, reasoning, and problem-solving.',
+                    'programming': 'Programming is the process of writing, testing, and maintaining source code to create software. Popular languages: Python, JavaScript, Java, C++.',
+                    'python': 'Python is a high-level, easy-to-learn, versatile programming language. Used for web, data science, AI, and automation.',
+                    'javascript': 'JavaScript is a programming language used to create interactive web pages. It runs in browsers and on servers (Node.js).',
+                    'sorting': 'Sorting algorithms arrange data in order. Examples: Bubble Sort, Quick Sort, Merge Sort. Python has sorted() and list.sort().',
+                    'gravity': 'Gravity is the attractive force between two masses. Newton\'s law: F = G * (m1*m2)/r². Einstein described it as curvature of spacetime.',
+                    'physics': 'Physics is the study of the universe, from subatomic particles to galaxies. Branches: mechanics, thermodynamics, electromagnetism, relativity, and quantum.',
+                    'history': 'History is the study of past events. Humans have recorded history for thousands of years through writing, artifacts, and oral traditions.',
+                    'motivation': 'Motivation is the inner drive to achieve goals. Key: set clear goals, break them into steps, and celebrate progress.',
+                    'love poem': 'Love is the language of the heart that never dies. In every beat, there is a rhythm that carries us beyond time.',
+                    'default': 'I\'ll try my best to answer. Your question is interesting! For a more precise answer, I suggest consulting trusted sources or asking more specifically.'
+                },
+                kk: {
+                    'ai': 'AI (Жасанды интеллект) – адамдар сияқты ойлап, үйрене алатын машиналар жасауға бағытталған информатика саласы. Мысалдар: ChatGPT, Qazaq AI, виртуалды көмекшілер.',
+                    'what is ai': 'Жасанды интеллект – машиналардың адамның танымдық қабілеттерін (үйрену, ойлау, мәселе шешу) еліктеуі.',
+                    'programming': 'Бағдарламалау – бағдарламалық жасақтама құру үшін код жазу, тестілеу және қолдау процесі. Танымал тілдер: Python, JavaScript, Java, C++.',
+                    'python': 'Python – оңай үйренетін, әмбебап жоғары деңгейлі бағдарламалау тілі. Веб, деректер ғылымы, AI және автоматтандыру үшін қолданылады.',
+                    'javascript': 'JavaScript – интерактивті веб-беттер жасауға арналған бағдарламалау тілі. Браузерлерде және серверлерде (Node.js) жұмыс істейді.',
+                    'sorting': 'Сұрыптау алгоритмдері деректерді реттейді. Мысалдар: Bubble Sort, Quick Sort, Merge Sort. Python коды: sorted() және list.sort().',
+                    'gravity': 'Гравитация – екі масса арасындағы тартылыс күші. Ньютон заңы: F = G * (m1*m2)/r². Эйнштейн оны кеңістік-уақыт қисықтығы ретінде түсіндірді.',
+                    'physics': 'Физика – ғаламды субатомдық бөлшектерден галактикаларға дейін зерттейтін ғылым. Салалары: механика, термодинамика, электромагнетизм, салыстырмалылық және квант.',
+                    'history': 'Тарих – өткен оқиғаларды зерттеу. Адамдар тарихты мыңдаған жылдар бойы жазу, артефактілер және ауызша дәстүрлер арқылы жазды.',
+                    'motivation': 'Мотивация – мақсатқа жетуге бағытталған ішкі қозғаушы күш. Кілті: нақты мақсат қою, оны кезеңдерге бөлу және әр табысты атап өту.',
+                    'love poem': 'Махаббат – жүректің тілі, ол ешқашан өлмейді. Әр соғыста бізді уақыттан асыратын ырғақ бар.',
+                    'default': 'Мен жауап беруге тырысамын. Сұрағыңыз қызықты! Нақтырақ жауап үшін сенімді көздерге жүгінуге немесе нақтырақ сұрауға кеңес беремін.'
+                }
+            };
+
+            // ─── AI RESPONSE ENGINE ───
+            function getAIResponse(question, persona, lang) {
+                // Normalisasi: lowercase, hapus spasi berlebih
+                const q = question.toLowerCase().trim();
+                const kb = knowledge[lang] || knowledge.id;
+
+                // Coba cocokkan dengan knowledge base
+                for (const [key, answer] of Object.entries(kb)) {
+                    if (key === 'default') continue;
+                    if (q.includes(key) || key.includes(q)) {
+                        return answer;
+                    }
+                }
+
+                // Deteksi kata kunci tambahan
+                if (q.includes('cuaca')) {
+                    return lang === 'id' ? 'Cuaca hari ini cerah berawan dengan suhu 28°C. Namun, saya tidak punya akses data real-time. Coba cek aplikasi cuaca terdekat!' :
+                        lang === 'en' ? 'Today\'s weather is partly cloudy at 28°C. However, I don\'t have real-time data. Check a weather app!' :
+                        'Бүгін ауа райы айнымалы бұлтты, температура 28°C. Алайда менің нақты деректерге қолым жоқ. Ауа райы қосымшасын қолданыңыз!';
+                }
+                if (q.includes('nama') || q.includes('siapa')) {
+                    return lang === 'id' ? 'Saya Qazaq AI, asisten cerdas buatan tim Qazaq. Saya siap membantu Anda!' :
+                        lang === 'en' ? 'I am Qazaq AI, an intelligent assistant created by the Qazaq team. I\'m here to help!' :
+                        'Мен Qazaq AI, Qazaq командасы жасаған ақылды көмекші. Мен көмектесуге дайынмын!';
+                }
+                if (q.includes('terima kasih') || q.includes('thanks')) {
+                    return lang === 'id' ? 'Sama-sama! Senang bisa membantu. Jangan ragu bertanya lagi.' :
+                        lang === 'en' ? 'You\'re welcome! Happy to help. Feel free to ask again.' :
+                        'Қош келдіңіз! Көмектескеніме қуаныштымын. Тағы сұраңыз.';
+                }
+                if (q.includes('kode') || q.includes('code')) {
+                    return lang === 'id' ? 'Berikut contoh kode Python sederhana:\n```python\nprint("Halo, Qazaq AI!")\n```' :
+                        lang === 'en' ? 'Here is a simple Python code:\n```python\nprint("Hello, Qazaq AI!")\n```' :
+                        'Міне, қарапайым Python коды:\n```python\nprint("Сәлем, Qazaq AI!")\n```';
+                }
+
+                // Fallback: jawaban generik dengan persona
+                const personaResponses = {
+                    assistant: {
+                        id: 'Pertanyaan Anda menarik! Saya akan mencoba membantu. Namun, untuk jawaban yang lebih mendalam, saya sarankan Anda mencari di buku atau sumber terpercaya.',
+                        en: 'Your question is interesting! I\'ll try to help. For a deeper answer, I recommend checking books or trusted sources.',
+                        kk: 'Сұрағыңыз қызықты! Мен көмектесуге тырысамын. Тереңірек жауап алу үшін кітаптардан немесе сенімді көздерден қараңыз.'
+                    },
+                    poet: {
+                        id: 'Di balik pertanyaanmu, tersembunyi puisi yang menunggu untuk ditulis. Mungkin jawabannya ada di antara bait-bait kehidupan.',
+                        en: 'Behind your question lies a poem waiting to be written. Perhaps the answer is among the verses of life.',
+                        kk: 'Сұрағыңыздың артында жазылуды күтіп тұрған өлең жатыр. Мүмкін жауап өмірдің шумақтарының арасында шығар.'
+                    },
+                    programmer: {
+                        id: 'Sebagai programmer, saya lihat pertanyaan ini sebagai masalah yang bisa dipecahkan dengan algoritma. Coba uraikan menjadi langkah-langkah kecil.',
+                        en: 'As a programmer, I see this question as a problem that can be solved with an algorithm. Try breaking it down into small steps.',
+                        kk: 'Бағдарламашы ретінде мен бұл сұрақты алгоритммен шешуге болатын мәселе ретінде көремін. Оны кіші қадамдарға бөліп көріңіз.'
+                    },
+                    teacher: {
+                        id: 'Pertanyaan bagus! Mari kita pelajari bersama. Kunci dari pemahaman adalah rasa ingin tahu yang terus menyala.',
+                        en: 'Great question! Let\'s learn together. The key to understanding is a burning curiosity.',
+                        kk: 'Керемет сұрақ! Бірге үйренейік. Түсінудің кілті – өшпейтін қызығушылық.'
+                    },
+                    motivator: {
+                        id: 'Setiap pertanyaan adalah langkah maju. Teruslah bertanya, karena dari situlah lahir pengetahuan dan kebijaksanaan.',
+                        en: 'Every question is a step forward. Keep asking, because that\'s where knowledge and wisdom are born.',
+                        kk: 'Әрбір сұрақ – алға басқан қадам. Сұрақ қоюды жалғастырыңыз, өйткені білім мен даналық осыдан туады.'
+                    }
+                };
+
+                const fallback = personaResponses[persona]?.[lang] ||
+                    personaResponses[persona]?.id ||
+                    kb['default'] ||
+                    'Saya akan mencoba menjawab sebaik mungkin. Pertanyaan Anda menarik!';
+
+                return fallback;
+            }
+
+            // ─── UI HELPERS ───
+            function getLangData() {
+                return UI[currentLang] || UI.id;
+            }
+
+            function getPersonaLabel(persona) {
+                const data = getLangData();
+                return data.personaNames[persona] || persona;
+            }
+
+            function updateUIStrings() {
+                const data = getLangData();
+                mainTitle.innerHTML = `${data.title}`;
+                personaTag.textContent = data.personaTags[currentPersona] || data.tag;
+                inputEl.placeholder = data.placeholder;
+                sendBtn.textContent = data.send;
+                clearBtn.textContent = data.clear;
+                headerStats.textContent = `${messageCount} ${data.stats}`;
+                if (emptyState) {
+                    emptyState.querySelector('.big-icon').textContent = data.empty;
+                    emptyState.querySelector('p').innerHTML = data.emptyText;
+                }
+                renderChips();
+                // Update persona buttons text
+                document.querySelectorAll('.persona-btn').forEach(btn => {
+                    const p = btn.dataset.persona;
+                    const emoji = btn.querySelector('.emoji')?.textContent || '🤖';
+                    const label = data.personaNames[p] || p;
+                    btn.innerHTML = `<span class="emoji">${emoji}</span> ${label}`;
+                });
+                updateStats();
+            }
+
+            function renderChips() {
+                const data = getLangData();
+                suggestionChips.innerHTML = '';
+                data.chips.forEach(text => {
+                    const chip = document.createElement('button');
+                    chip.className = 'chip';
+                    chip.textContent = text;
+                    chip.addEventListener('click', () => {
+                        inputEl.value = text;
+                        sendMessage();
+                    });
+                    suggestionChips.appendChild(chip);
+                });
+            }
+
+            function updateStats() {
+                const data = getLangData();
+                msgCounterSpan.textContent = messageCount;
+                headerStats.textContent = `${messageCount} ${data.stats}`;
+            }
+
+            function scrollChat() {
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+
+            function hideEmpty() {
+                if (emptyState) emptyState.style.display = 'none';
+            }
+
+            function showEmptyIfNeeded() {
+                if (chatArea.querySelectorAll('.message').length === 0) {
+                    if (emptyState) emptyState.style.display = 'flex';
+                } else {
+                    if (emptyState) emptyState.style.display = 'none';
+                }
+            }
+
+            function addMessage(content, type) {
+                hideEmpty();
+                const wrapper = document.createElement('div');
+                wrapper.className = `message ${type}`;
+                const avatar = document.createElement('div');
+                avatar.className = 'msg-avatar';
+                avatar.textContent = type === 'ai' ? 'AI' : '👤';
+                const bubble = document.createElement('div');
+                bubble.className = 'msg-bubble';
+                const p = document.createElement('p');
+                p.textContent = content;
+                bubble.appendChild(p);
+                const time = document.createElement('span');
+                time.className = 'time';
+                time.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                bubble.appendChild(time);
+                const actions = document.createElement('div');
+                actions.className = 'msg-actions';
+                const copyBtn = document.createElement('button');
+                copyBtn.textContent = '📋 Salin';
+                copyBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    navigator.clipboard.writeText(content).then(() => {
+                        copyBtn.textContent = '✅ Disalin';
+                        setTimeout(() => copyBtn.textContent = '📋 Salin', 1500);
+                    }).catch(() => {});
+                });
+                actions.appendChild(copyBtn);
+                bubble.appendChild(actions);
+                wrapper.appendChild(avatar);
+                wrapper.appendChild(bubble);
+                chatArea.appendChild(wrapper);
+                scrollChat();
+                return wrapper;
+            }
+
+            function addTyping() {
+                hideEmpty();
+                const wrapper = document.createElement('div');
+                wrapper.className = 'message ai';
+                wrapper.id = 'typingIndicator';
+                const avatar = document.createElement('div');
+                avatar.className = 'msg-avatar';
+                avatar.textContent = 'AI';
+                const bubble = document.createElement('div');
+                bubble.className = 'msg-bubble';
+                const ind = document.createElement('div');
+                ind.className = 'typing-indicator';
+                for (let i = 0; i < 3; i++) {
+                    const s = document.createElement('span');
+                    ind.appendChild(s);
+                }
+                bubble.appendChild(ind);
+                wrapper.appendChild(avatar);
+                wrapper.appendChild(bubble);
+                chatArea.appendChild(wrapper);
+                scrollChat();
+            }
+
+            function removeTyping() {
+                const el = document.getElementById('typingIndicator');
+                if (el) el.remove();
+            }
+
+            // ─── SEND MESSAGE ───
+            function sendMessage() {
+                const text = inputEl.value.trim();
+                if (!text || isProcessing) return;
+
+                addMessage(text, 'user');
+                messageCount++;
+                updateStats();
+                inputEl.value = '';
+                inputEl.style.height = 'auto';
+                isProcessing = true;
+                sendBtn.disabled = true;
+
+                addTyping();
+
+                // Simulasi processing
+                const delay = 400 + Math.random() * 600;
+                setTimeout(() => {
+                    removeTyping();
+                    // Dapatkan jawaban dari AI Engine
+                    const reply = getAIResponse(text, currentPersona, currentLang);
+                    addMessage(reply, 'ai');
+                    isProcessing = false;
+                    sendBtn.disabled = false;
+                    inputEl.focus();
+                    showEmptyIfNeeded();
+                }, delay);
+            }
+
+            // ─── CLEAR ───
+            function clearChat() {
+                const msgs = chatArea.querySelectorAll('.message');
+                msgs.forEach(el => el.remove());
+                messageCount = 0;
+                updateStats();
+                showEmptyIfNeeded();
+                const data = getLangData();
+                if (emptyState) {
+                    emptyState.querySelector('.big-icon').textContent = data.empty;
+                    emptyState.querySelector('p').innerHTML = data.emptyText;
+                }
+            }
+
+            // ─── EVENT LISTENERS ───
+
+            // Persona
+            personaBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    personaBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentPersona = btn.dataset.persona;
+                    const data = getLangData();
+                    personaTag.textContent = data.personaTags[currentPersona] || data.tag;
+                    mainTitle.innerHTML = `${data.title}`;
+                });
+            });
+
+            // Theme
+            themeToggle.addEventListener('click', () => {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                const newTheme = isDark ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                themeToggle.classList.toggle('active');
+            });
+
+            // Language
+            langBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    langBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentLang = btn.dataset.lang;
+                    updateUIStrings();
+                    const data = getLangData();
+                    personaTag.textContent = data.personaTags[currentPersona] || data.tag;
+                    mainTitle.innerHTML = `${data.title}`;
+                });
+            });
+
+            // Send
+            sendBtn.addEventListener('click', sendMessage);
+            inputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            inputEl.addEventListener('input', () => {
+                inputEl.style.height = 'auto';
+                inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+            });
+
+            clearBtn.addEventListener('click', clearChat);
+
+            // Hamburger
+            hamburger.addEventListener('click', () => {
+                sidebar.classList.toggle('open');
+            });
+            document.addEventListener('click', (e) => {
+                if (window.innerWidth <= 820) {
+                    if (!sidebar.contains(e.target) && e.target !== hamburger && !hamburger.contains(e.target)) {
+                        sidebar.classList.remove('open');
+                    }
+                }
+            });
+
+            // ─── INIT ───
+            updateUIStrings();
+            inputEl.focus();
+            showEmptyIfNeeded();
+
+            // ─── (OPSIONAL) INTEGRASI API OPENAI ───
+            // Jika Anda memiliki API key, ganti fungsi getAIResponse di atas dengan panggilan fetch ke OpenAI.
+            // Contoh:
+            /*
+            async function getAIResponse(question, persona, lang) {
+                const apiKey = 'YOUR_API_KEY';
+                const url = 'https://api.openai.com/v1/chat/completions';
+                const messages = [
+                    { role: 'system', content: `Anda adalah asisten AI bernama Qazaq AI. Persona: ${persona}. Bahasa: ${lang}.` },
+                    { role: 'user', content: question }
+                ];
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-3.5-turbo',
+                        messages: messages,
+                        temperature: 0.7,
+                        max_tokens: 500
+                    })
+                });
+                const data = await response.json();
+                return data.choices[0].message.content;
+            }
+            */
+            // Pastikan untuk menangani error dan fallback jika API gagal.
+
+        })();
+    </script>
+</body>
+</html>
